@@ -3,85 +3,72 @@
 internal class Day06 : BaseDay
 {
     private readonly string _input;
-    private readonly Dictionary<int, List<int>> nodes;
+    private readonly Dictionary<int, List<int>> _nodes;
 
     public Day06()
     {
         _input = File.ReadAllText(InputFilePath);
-        nodes = [];
-        var connections = _input.Split(Environment.NewLine)
+
+        _nodes = [];
+        foreach (var (id, connections) in _input.Split(Environment.NewLine)
             .Select(s => s.Split('-'))
-            .Select<string[], (int id, IEnumerable<int> links)>(p => (int.Parse(p[0]), p[1].Split(',').Select(int.Parse)));
-
-        foreach (var (id, links) in connections)
+            .Select(p => (int.Parse(p[0]), p[1].Split(',').Select(int.Parse))))
         {
-            nodes.TryAdd(id, []);
+            _nodes.TryAdd(id, []);
 
-            foreach (var link in links)
+            foreach (var connection in connections)
             {
-                nodes[id].Add(link);
-
-                if(!nodes.ContainsKey(link))
-                    nodes.Add(link, []);
-
-                nodes[link].Add(id);
+                _nodes.TryAdd(connection, []);
+                
+                _nodes[id].Add(connection);
+                _nodes[connection].Add(id);
             }
         }
     }
 
     public override ValueTask<string> Solve_1()
     {
-        var corners = nodes.Where(p => p.Value.Count == 2);
-        int cornerA = corners.First().Key;
-        var distA = FindDistancesFrom(cornerA, nodes);
-        var cornerB = corners.OrderBy(c => distA[c.Key]).Skip(1).First().Key;
-        var distB = FindDistancesFrom(cornerB, nodes);
+        var corners = _nodes.Where(p => p.Value.Count == 2).Select(c => c.Key);
 
-        var edgeSize = distA[cornerB];
-        return new(distA.Where(pair => pair.Value == edgeSize).First(pair => distB[pair.Key] == edgeSize).Key.ToString());
+        var centerIndex = corners.Take(3)
+                                 .SelectMany(c => FindDistancesFrom(c, _nodes))
+                                 .GroupBy(p => p.Key, p => p.Value)
+                                 .First(p => p.Distinct().Count() is 1).Key;
+
+        return new(centerIndex.ToString());
     }
 
     public override ValueTask<string> Solve_2()
     {
-        var corners = nodes.Where(p => p.Value.Count == 2);
-        var cornerA = corners.First().Key;
-        var distanceFromCornerA = FindDistancesFrom(cornerA, nodes);
-        var cornerB = corners.OrderBy(c => distanceFromCornerA[c.Key]).Skip(1).First().Key;
-        var distanceFromCornerB = FindDistancesFrom(cornerB, nodes);
-        var size = distanceFromCornerA[cornerB];
+        (int x, int y)[] cornerCoords = [(0, 0), (40, 0), (0, 40), (40, 40)];
 
-        var distFrom1 = FindDistancesFrom(1, nodes);
-        var distFrom2 = FindDistancesFrom(2, nodes);
-        var distFrom3 = FindDistancesFrom(3, nodes);
+        int[] ids = [1, 2, 3];
+        (int x, int y)[] realCoords = [(47, 30), (29, 59), (56, 35)];
 
-        var cornerACandidates = GetDiamond((47, 30), distFrom1[cornerA])
-            .Intersect(GetDiamond((29, 59), distFrom2[cornerA]))
-            .Intersect(GetDiamond((56, 35), distFrom3[cornerA]));
+        var corners = _nodes.Where(p => p.Value.Count == 2).Select(c => c.Key);
 
-        var cornerBCandidates = GetDiamond((47, 30), distFrom1[cornerB])
-            .Intersect(GetDiamond((29, 59), distFrom2[cornerB]))
-            .Intersect(GetDiamond((56, 35), distFrom3[cornerB]));
+        var distancesFromOrigin = FindDistancesFrom(corners.First(), _nodes);
+        var gridPlane = corners.OrderBy(c => distancesFromOrigin[c])
+            .Skip(1).Take(2)
+            .Select(c => FindDistancesFrom(c, _nodes))
+            .Prepend(distancesFromOrigin)
+            .Zip(cornerCoords).Select(o => (coordinates: o.Second, distances: o.First));
 
-        var cornerACoords = (0, 0);
-        var cornerBCoords = (0, 0);
+        var gridCoords = ids.Select(GetGridCoords).ToArray();
 
-        foreach (var candidate in cornerACandidates)
+        var (a, b, h) = ComputeTransformationMatrix(gridCoords, [.. realCoords.Select(o => o.x)]);
+        var (c, d, v) = ComputeTransformationMatrix(gridCoords, [.. realCoords.Select(o => o.y)]);
+
+        (int x, int y) = GetGridCoords(2026);
+
+        var target = (x * a + y * b + h, x * c + y * d + v);
+        return new(target.ToString());
+
+        (int, int) GetGridCoords(int i)
         {
-            var points = GetOrthagonalPoints(candidate, size);
-
-            var intersect = GetOrthagonalPoints(candidate, size).Intersect(cornerBCandidates);
-            if (intersect.Any())
-            {
-                cornerACoords = candidate;
-                cornerBCoords = intersect.First();
-            }
+            return gridPlane.Select(c => GetDiamond(c.coordinates, c.distances[i]))
+                        .Aggregate((first, second) => first.Intersect(second)).First();
         }
-
-        var targetCoordinates = GetDiamond(cornerACoords, distanceFromCornerA[2026])
-            .Intersect(GetDiamond(cornerBCoords, distanceFromCornerB[2026]))
-            .Intersect(GetDiamond((47, 30), distFrom1[2026])).First();
-
-        return new(targetCoordinates.ToString());
     }
 
     private static Dictionary<int, int> FindDistancesFrom(int root, Dictionary<int, List<int>> nodes)
@@ -126,19 +113,21 @@ internal class Day06 : BaseDay
         }
     }
 
-    private static IEnumerable<(int, int)> GetOrthagonalPoints((int x, int y) origin, int distance)
+    private static (int, int, int) ComputeTransformationMatrix((int x, int y)[] locations, int[] outputs)
     {
-        if (distance is 0)
-        {
-            yield return origin;
-            yield break;
-        }
+        (int x1, int y1) = locations[0];
+        (int x2, int y2) = locations[1];
+        (int x3, int y3) = locations[2];
 
-        int i = 0;
-        int j = distance - i;
-        yield return (origin.x + i, origin.y + j);
-        yield return (origin.x + j, origin.y - i);
-        yield return (origin.x - i, origin.y - j);
-        yield return (origin.x - j, origin.y + i);
+        var o1 = outputs[0];
+        var o2 = outputs[1];
+        var o3 = outputs[2];
+
+        var det = x3 * (y2 - y1) + x2 * (y1 - y3) + x1 * (y3 - y2);
+        var i = ((y3 - y2) * o1 + (y1 - y3) * o2 + (y2 - y1) * o3) / det;
+        var j = ((x2 - x3) * o1 + (x3 - x1) * o2 + (x1 - x2) * o3) / det;
+        var k = ((x3 * y2 - x2 * y3) * o1 + (x1 * y3 - x3 * y1) * o2 + (x2 * y1 - x1 * y2) * o3) / det;
+
+        return (i, j, k);
     }
 }
