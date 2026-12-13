@@ -1,5 +1,4 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using System.Runtime.CompilerServices;
 
 namespace AdventOfCode;
 
@@ -29,9 +28,9 @@ internal class Day10 : BaseDay
     private static long Solve(Grid grid)
     {
         long sum = 0;
-        for(int y = 0; y < grid.Height; y++)
+        for (int y = 0; y < grid.Height; y++)
         {
-            for(int x = 0; x < grid.Width; x++)
+            for (int x = 0; x < grid.Width; x++)
             {
                 if (grid.GetCharacter(x, y) is '@')
                     sum += BFS(grid, (x, y));
@@ -51,11 +50,11 @@ internal class Day10 : BaseDay
             {
                 if (grid.GetCharacter(x, y) is '@')
                     robots.Add((x, y));
-                if(grid.GetCharacter(x,y) is 'S')
+                if (grid.GetCharacter(x, y) is 'S')
                     shelters.Add((x, y));
             }
         }
-        
+
         return BFS(grid, [.. robots], [.. shelters]);
     }
 
@@ -68,14 +67,14 @@ internal class Day10 : BaseDay
         queue.Enqueue(start);
 
         while (queue.Count > 0)
-        { 
+        {
             var current = queue.Dequeue();
             var currentDistance = distance[current];
 
             foreach (var adjacent in grid.GetAdjacent(current.x, current.y)
                 .Where(adj => grid.GetCharacter(adj.x, adj.y) is '.' or 'S'))
             {
-                if(distance.ContainsKey(adjacent))
+                if (distance.ContainsKey(adjacent))
                 {
                     continue;
                 }
@@ -137,12 +136,12 @@ internal class Day10 : BaseDay
         return -1;
     }
 
-    private static int Heuristic((int x, int y)[] robots, Dictionary<(int,int), int>[] distanceMaps)
+    private static int Heuristic((int x, int y)[] robots, Dictionary<(int, int), int>[] distanceMaps)
     {
         return robots.Zip(distanceMaps).Max(o => o.Second[o.First]);
     }
 
-    private static Dictionary<(int x,int y), int> GenerateHeuristicMap(Grid grid, (int x, int y) start)
+    private static Dictionary<(int x, int y), int> GenerateHeuristicMap(Grid grid, (int x, int y) start)
     {
         Dictionary<(int x, int y), int> distances = [];
         distances.Add(start, 0);
@@ -177,12 +176,12 @@ internal class Day10 : BaseDay
         private readonly string[] _grid = input;
 
         public int Height => _grid.Length;
-        public int Width => _grid[0].Length;  
+        public int Width => _grid[0].Length;
 
         public (int x, int y) Translate((int x, int y) pos, (int x, int y) offset)
         {
             (int x, int y) = (pos.x + offset.x, pos.y + offset.y);
-            if (IsValid(x, y) && GetCharacter(x, y) is not '#') 
+            if (IsValid(x, y) && GetCharacter(x, y) is not '#')
             {
                 return (x, y);
             }
@@ -209,11 +208,13 @@ internal class Day10 : BaseDay
         }
     }
 
-    private class SequenceComparer<T1, T2> 
+    private class SequenceComparer<T1, T2>
         : IEqualityComparer<T1> where T1 : IEnumerable<T2> where T2 : IEquatable<T2>
     {
-        
+
+#pragma warning disable CS8632 // The annotation for nullable reference types should only be used in code within a '#nullable' annotations context.
         public bool Equals(T1? x, T1? y)
+#pragma warning restore CS8632 // The annotation for nullable reference types should only be used in code within a '#nullable' annotations context.
         {
             if (ReferenceEquals(x, y))
                 return true;

@@ -23,7 +23,7 @@ namespace AdventOfCode
 
         private static string FindInstruction(string input)
         {
-            for(int i = 1; i <= input.Length; i++)
+            for (int i = 1; i <= input.Length; i++)
             {
                 var instruction = input[..i];
 
@@ -38,16 +38,16 @@ namespace AdventOfCode
 
         private static bool MatchString(string input, string instruction)
         {
-            for(int i = 0; i < instruction.Length; i++)
+            for (int i = 0; i < instruction.Length; i++)
             {
                 var c = instruction[i];
-                for(int j = i; j < input.Length; j += instruction.Length)
+                for (int j = i; j < input.Length; j += instruction.Length)
                 {
-                    if (input[j] is '?' ||input[j] == c)
+                    if (input[j] is '?' || input[j] == c)
                     {
                         continue;
                     }
-                    if(c is '?')
+                    if (c is '?')
                     {
                         c = input[j];
                         continue;

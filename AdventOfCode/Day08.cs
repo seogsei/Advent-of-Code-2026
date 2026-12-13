@@ -41,7 +41,7 @@ internal partial class Day08 : BaseDay
     {
         Span<char> pass = stackalloc char[length];
 
-        for(var i = 0; i < length; i++)
+        for (var i = 0; i < length; i++)
         {
             pass[i] = GetCharacter(seed, start + i - 1);
         }

@@ -43,15 +43,15 @@ internal class Day03 : BaseDay
         ulong counter = 0;
         for (int y = 0; y < grid.Length - 1; y++)
         {
-            for (int x = 0; x < grid.Length - 1 ; x++)
+            for (int x = 0; x < grid.Length - 1; x++)
             {
                 if (grid[y][x] != '#')
                 {
                     continue;
                 }
 
-                for (int sizeX = 1; sizeX < Math.Min(grid.Length - x, grid.Length - y); sizeX++) 
-                { 
+                for (int sizeX = 1; sizeX < Math.Min(grid.Length - x, grid.Length - y); sizeX++)
+                {
                     for (int sizeY = 0; sizeY < Math.Min(x + 1, grid.Length - sizeX - y); sizeY++)
                     {
                         if (grid[y + sizeY][x + sizeX] == '#' && grid[y + sizeX + sizeY][x + sizeX - sizeY] == '#' && grid[y + sizeX][x - sizeY] == '#')
@@ -62,7 +62,7 @@ internal class Day03 : BaseDay
                 }
             }
         }
-       
+
         return new(counter.ToString());
     }
 }

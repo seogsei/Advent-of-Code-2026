@@ -4,7 +4,7 @@
     {
         private readonly string _input;
         private readonly Func<int, int>[] _buttons;
-        
+
         public Day05()
         {
             _input = File.ReadAllText(InputFilePath);
@@ -31,9 +31,9 @@
             return new(set.Sum().ToString());
         }
 
-        private static void Foo(int display, HashSet<int> set, IEnumerable<Func<int, int>>buttons)
+        private static void Foo(int display, HashSet<int> set, IEnumerable<Func<int, int>> buttons)
         {
-            foreach(var button in buttons)
+            foreach (var button in buttons)
             {
                 var result = button(display);
                 if (set.Add(result))
@@ -41,7 +41,7 @@
             }
         }
 
-        private static Func<int,int> Parse(string label)
+        private static Func<int, int> Parse(string label)
         {
             if (label is "oct") return Oct;
             if (label is "bksp") return Backspace;

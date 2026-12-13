@@ -29,7 +29,7 @@ internal class Day07 : BaseDay
 
     private static Complex[][] CreateMatrix(string variable, string[] equations)
     {
-        List<string> variables = [..equations.SelectMany(GetVariables).Prepend(variable).Distinct()];
+        List<string> variables = [.. equations.SelectMany(GetVariables).Prepend(variable).Distinct()];
         return [.. equations.Select(e => CreateEquation(variables, e))];
     }
 
@@ -121,7 +121,7 @@ internal class Day07 : BaseDay
 
     private static void MultiplyRow(Complex[] row, Complex d)
     {
-        for (int i = 0; i < row.Length; i++) 
+        for (int i = 0; i < row.Length; i++)
         {
             row[i] *= d;
         }

@@ -19,7 +19,7 @@ internal class Day06 : BaseDay
             foreach (var connection in connections)
             {
                 _nodes.TryAdd(connection, []);
-                
+
                 _nodes[id].Add(connection);
                 _nodes[connection].Add(id);
             }
@@ -75,7 +75,7 @@ internal class Day06 : BaseDay
     {
         Dictionary<int, int> distances = [];
         Queue<int> queue = new();
-        
+
         distances.Add(root, 0);
         queue.Enqueue(root);
 
@@ -95,9 +95,9 @@ internal class Day06 : BaseDay
         return distances;
     }
 
-    private static IEnumerable<(int,int)> GetDiamond((int x, int y) origin, int size)
+    private static IEnumerable<(int, int)> GetDiamond((int x, int y) origin, int size)
     {
-        if(size is 0)
+        if (size is 0)
         {
             yield return origin;
             yield break;
