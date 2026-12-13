@@ -12,35 +12,6 @@ internal class Day09 : BaseDay
     public Day09()
     {
         _input = File.ReadAllText(InputFilePath);
-        if(false)
-        {
-            _input =
-            """"
-            ...#..
-            ......
-            F...F.
-            L..7..
-            ......
-            ...#..
-            """";
-        }
-        if (false)
-        {
-            _input =
-            """"
-            ..........
-            .|.F..|...
-            ..|....-..
-            ...L.F-..J
-            L...#...-.
-            .....-...|
-            ..7#L..|..
-            |.........
-            ..||..-.-.
-            ..........
-            """";
-        }
-
         _board = new CircuitBoard(_input);
     }
 
@@ -186,13 +157,13 @@ internal class Day09 : BaseDay
                 return;
             }
 
-            if (BitOperations.PopCount((nuint) openFlag) is 2)
+            if (BitOperations.PopCount((nuint)openFlag) is 2)
             {
                 SetTraceAt(position, GetTraceFromDirections(openFlag));
                 return;
             }
 
-            if(BitOperations.PopCount((nuint)openFlag) < 2)
+            if (BitOperations.PopCount((nuint)openFlag) < 2)
             {
                 _queue.Enqueue(position);
             }
@@ -204,7 +175,7 @@ internal class Day09 : BaseDay
             Direction.Down | Direction.Right => 'F',
             Direction.Down | Direction.Left => '7',
             Direction.Up | Direction.Right => 'L',
-            Direction.Up| Direction.Left => 'J',
+            Direction.Up | Direction.Left => 'J',
             _ => throw new NotImplementedException(),
         };
 
@@ -232,13 +203,13 @@ internal class Day09 : BaseDay
         private void SetTraceAt(Vector2DInt position, char traceType)
         {
             _grid[position.Y][position.X] = traceType;
-            
+
             foreach (var offset in GetTraceOffsets(traceType))
             {
                 _segments.Union(position, position + offset);
             }
 
-            foreach(var adjacent in GetAdjacentTiles(position))
+            foreach (var adjacent in GetAdjacentTiles(position))
             {
                 if (TraceAt(adjacent) is '.')
                     _queue.Enqueue(adjacent);
@@ -247,7 +218,7 @@ internal class Day09 : BaseDay
 
         private IEnumerable<Vector2DInt> GetAdjacentTiles(Vector2DInt position)
         {
-            foreach (var offset in new Vector2DInt[] { (1, 0), (-1, 0), (0, 1), (0, -1) }) 
+            foreach (var offset in new Vector2DInt[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
             {
                 Vector2DInt adjacent = position + offset;
                 if (IsValidPositon(adjacent))
@@ -271,7 +242,7 @@ internal class Day09 : BaseDay
                     if (TraceAt((x, y)) is '#' or '.')
                         continue;
 
-                    sum += GetTracePositionCostFactor((x,y)) * GetTracePrintTime(TraceAt((x, y)));
+                    sum += GetTracePositionCostFactor((x, y)) * GetTracePrintTime(TraceAt((x, y)));
                 }
             }
             return sum;
@@ -330,7 +301,7 @@ internal class Day09 : BaseDay
         }
     }
 
-    class Node<T>
+    private class Node<T>
     {
         public T Data { get; set; }
         public Node<T> Parent { get; set; }
@@ -344,7 +315,7 @@ internal class Day09 : BaseDay
         }
     }
 
-    public class DisjointSet<T> : IEnumerable<T>
+    private class DisjointSet<T> : IEnumerable<T>
     {
         private readonly Dictionary<T, Node<T>> _nodes;
 
@@ -396,7 +367,7 @@ internal class Day09 : BaseDay
             rootB.Parent = rootA;
             if (rootA.Rank == rootB.Rank)
                 rootA.Rank++;
- 
+
             return true;
         }
 
@@ -415,11 +386,11 @@ internal class Day09 : BaseDay
             _nodes.Clear();
         }
 
-        static Node<T> FindSet(Node<T> node)
+        private static Node<T> FindSet(Node<T> node)
         {
-            while(node.Parent != node)
+            while (node.Parent != node)
                 (node, node.Parent) = (node.Parent, node.Parent.Parent);
-           
+
             return node;
         }
     }
